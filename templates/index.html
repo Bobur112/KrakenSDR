@@ -1,72 +1,123 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="uz">
 <head>
-    <meta charset="utf-8">
-    <title>KrakenSDR Xarita</title>
+    <meta charset="UTF-8">
+    <title>KrakenSDR DF Console</title>
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <link
-        rel="stylesheet"
-        href="/static/leaflet/leaflet.css"
-    >
-
-    <link rel="stylesheet" href="/static/maplibre/maplibre-gl.css">
+    <link rel="stylesheet" href="/static/leaflet/leaflet.css">
     <link rel="stylesheet" href="/static/style.css">
 </head>
 
 <body>
-    <div id="info">MaвЂ™lumot kutilyapti...</div>
+    <div id="appShell">
 
-    <div id="configBox">
-        <div id="configHeader">
-            <span>Station koordinatalari</span>
-            <span id="configArrow">в–ј</span>
+        <!-- Yuqori panel -->
+        <header class="top-bar">
+            <div class="brand-block">
+                <div class="brand-icon">⌁</div>
+                <div>
+                    <div class="brand-title">KrakenSDR DF Console</div>
+                    <div class="brand-subtitle">Offline map · Direction finding</div>
+                </div>
+            </div>
+
+            <div class="top-status">
+    		<button id="refreshLiveBtn" class="status-pill online" type="button">LIVE REFRESH</button>
+    		<button id="centerMapBtn" class="status-pill" type="button">CENTER MAP</button>
+   		 <button id="apiBtn" class="status-pill" type="button">API</button>
+            </div>
+        </header>
+
+        <!-- Xarita -->
+        <main class="map-area">
+            <div id="map"></div>
+        </main>
+
+        <!-- Chapdagi live ma’lumot paneli -->
+        <section id="liveBox" class="info-panel">
+    <div id="liveHeader" class="panel-title-row clickable">
+        <div>
+            <div class="panel-label">Live monitoring</div>
+            <div class="panel-title">Station holati</div>
         </div>
 
-        <div id="configContent">
-            <h4>Station A</h4>
-
-            <label>Latitude</label>
-            <input id="a_lat" type="number" step="0.000001" placeholder="41.300000">
-
-            <label>Longitude</label>
-            <input id="a_lon" type="number" step="0.000001" placeholder="69.240000">
-
-            <label>Heading, gradus</label>
-            <input id="a_heading" type="number" step="0.1" placeholder="0">
-
-            <button id="saveA">A ni saqlash</button>
-            <div id="a_status" class="cfg-status"></div>
-
-            <h4>Station B</h4>
-
-            <label>Latitude</label>
-            <input id="b_lat" type="number" step="0.000001" placeholder="41.340000">
-
-            <label>Longitude</label>
-            <input id="b_lon" type="number" step="0.000001" placeholder="69.300000">
-
-            <label>Heading, gradus</label>
-            <input id="b_heading" type="number" step="0.1" placeholder="0">
-
-            <button id="saveB">B ni saqlash</button>
-            <div id="b_status" class="cfg-status"></div>
-
-            <button id="closePanel" class="close-btn">Panelni yopish</button>
-            <button id="clearStations" class="clear-btn">Live stationlarni tozalash</button>
-
-            <div class="hint">
-                Heading: 0 = shimol, 90 = sharq, 180 = janub, 270 = gвЂarb.
-            </div>
+        <div class="panel-header-actions">
+            <div class="mini-badge">DF</div>
+            <div class="collapse-icon small">▾</div>
         </div>
     </div>
 
-    <div id="map"></div>
+    <div id="info" class="info-content">
+        <b>Stationlar:</b> 0<br><br>
+        Kamida 2 ta station kerak.
+    </div>
+</section>
+
+        <!-- O‘ngdagi station sozlama paneli -->
+        <section id="configBox" class="config-box">
+            <div id="configHeader" class="config-header">
+                <div>
+                    <div class="panel-label">Sozlamalar</div>
+                    <div class="panel-title">Station koordinatalari</div>
+                </div>
+                <div class="collapse-icon">▾</div>
+            </div>
+
+            <div class="config-body">
+
+                <div class="station-card">
+                    <div class="station-card-header">
+                        <span>Station A</span>
+                        <span id="a_status" class="station-status">---</span>
+                    </div>
+
+                    <label>Latitude</label>
+                    <input id="a_lat" type="number" step="0.0000001" placeholder="41.300000">
+
+                    <label>Longitude</label>
+                    <input id="a_lon" type="number" step="0.0000001" placeholder="69.240000">
+
+                    <label>Heading, gradus</label>
+                    <input id="a_heading" type="number" step="0.1" placeholder="0">
+
+                    <button id="saveA" class="primary-btn" type="button">A ni saqlash</button>
+                </div>
+
+                <div class="station-card">
+                    <div class="station-card-header">
+                        <span>Station B</span>
+                        <span id="b_status" class="station-status">---</span>
+                    </div>
+
+                    <label>Latitude</label>
+                    <input id="b_lat" type="number" step="0.0000001" placeholder="41.340000">
+
+                    <label>Longitude</label>
+                    <input id="b_lon" type="number" step="0.0000001" placeholder="69.300000">
+
+                    <label>Heading, gradus</label>
+                    <input id="b_heading" type="number" step="0.1" placeholder="0">
+
+                    <button id="saveB" class="primary-btn" type="button">B ni saqlash</button>
+                </div>
+
+                <div class="panel-actions">
+                    <button id="clearStations" class="danger-btn" type="button">Live stationlarni tozalash</button>
+                    <button id="closePanel" class="secondary-btn" type="button">Panelni yopish</button>
+                </div>
+
+                <div class="hint-box">
+                    <b>Heading:</b> 0 = shimol, 90 = sharq, 180 = janub, 270 = g‘arb.
+                </div>
+
+            </div>
+        </section>
+
+    </div>
 
     <script src="/static/leaflet/leaflet.js"></script>
-    <script src="/static/pmtiles/pmtiles.js"></script>
-    <script src="/static/pmtiles/protomaps-leaflet.js"></script>
-    <script src="/static/maplibre/maplibre-gl.js"></script>
-    <script src="/static/app.js?v=500"></script>
+    <script src="/static/app.js?v=600"></script>
 </body>
 </html>

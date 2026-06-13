@@ -142,21 +142,34 @@ async function updateMap() {
         const stations = data.stations || [];
         const bounds = [];
 
-        let info = `<b>Stationlar:</b> ${stations.length}<br>`;
+        let info = `
+            <div class="live-summary">
+                <div class="live-count">
+                    <div>Aktiv stationlar</div>
+                    <span>${stations.length}</span>
+                </div>
+        `;
 
         stations.forEach(st => {
+            const bearing = Number(st.bearing).toFixed(1);
+            const rawBearing = Number(st.raw_bearing).toFixed(1);
+            const heading = Number(st.heading ?? 0).toFixed(1);
+            const freqText = formatFrequency(st.frequency);
+            const rssiText = st.rssi ?? 'N/A';
+            const confText = st.confidence ?? 'N/A';
+
             const marker = L.marker([st.lat, st.lon])
                 .addTo(map)
                 .bindPopup(
                     `<b>Station ${st.station_id}</b><br>` +
                     `Lat: ${Number(st.lat).toFixed(6)}<br>` +
                     `Lon: ${Number(st.lon).toFixed(6)}<br>` +
-                    `Heading: ${Number(st.heading ?? 0).toFixed(1)}°<br>` +
-                    `Raw bearing: ${Number(st.raw_bearing).toFixed(1)}°<br>` +
-                    `Corrected bearing: ${Number(st.bearing).toFixed(1)}°<br>` +
-                    `Confidence: ${st.confidence ?? 'N/A'}<br>` +
-                    `RSSI: ${st.rssi ?? 'N/A'}<br>` +
-                    `Frequency: ${formatFrequency(st.frequency)}`
+                    `Heading: ${heading}°<br>` +
+                    `Raw bearing: ${rawBearing}°<br>` +
+                    `Corrected bearing: ${bearing}°<br>` +
+                    `Confidence: ${confText}<br>` +
+                    `RSSI: ${rssiText}<br>` +
+                    `Frequency: ${freqText}`
                 );
 
             layers.push(marker);
@@ -178,9 +191,41 @@ async function updateMap() {
             layers.push(line);
             bounds.push(end);
 
-            info += `<br><b>${st.station_id}</b>: ${Number(st.bearing).toFixed(1)}°`;
-            info += `<br>Raw: ${Number(st.raw_bearing).toFixed(1)}°, Heading: ${Number(st.heading ?? 0).toFixed(1)}°`;
-            info += `<br>Freq: ${formatFrequency(st.frequency)}`;
+            info += `
+                <div class="live-station-card">
+                    <div class="live-station-head">
+                        <div class="live-station-name">Station ${st.station_id}</div>
+                        <div class="live-bearing">${bearing}°</div>
+                    </div>
+
+                    <div class="live-grid">
+                        <div class="live-metric">
+                            <div class="live-metric-label">Raw</div>
+                            <div class="live-metric-value">${rawBearing}°</div>
+                        </div>
+
+                        <div class="live-metric">
+                            <div class="live-metric-label">Heading</div>
+                            <div class="live-metric-value">${heading}°</div>
+                        </div>
+
+                        <div class="live-metric">
+                            <div class="live-metric-label">Signal</div>
+                            <div class="live-metric-value">${rssiText}</div>
+                        </div>
+
+                        <div class="live-metric">
+                            <div class="live-metric-label">Confidence</div>
+                            <div class="live-metric-value">${confText}</div>
+                        </div>
+                    </div>
+
+                    <div class="live-metric" style="margin-top: 8px;">
+                        <div class="live-metric-label">Frequency</div>
+                        <div class="live-metric-value">${freqText}</div>
+                    </div>
+                </div>
+            `;
         });
 
         if (data.intersection && data.intersection.ok) {
@@ -202,13 +247,29 @@ async function updateMap() {
             layers.push(target);
             bounds.push([i.lat, i.lon]);
 
-            info += `<br><br><b>Kesishma:</b><br>`;
-            info += `${Number(i.lat).toFixed(6)}, ${Number(i.lon).toFixed(6)}`;
+            info += `
+                <div class="intersection-card ok">
+                    <b>Kesishma nuqtasi</b><br>
+                    Lat: ${Number(i.lat).toFixed(6)}<br>
+                    Lon: ${Number(i.lon).toFixed(6)}
+                </div>
+            `;
         } else if (data.intersection && !data.intersection.ok) {
-            info += `<br><br><b>Kesishma:</b> ${data.intersection.reason}`;
+            info += `
+                <div class="intersection-card">
+                    <b>Kesishma:</b><br>
+                    ${data.intersection.reason}
+                </div>
+            `;
         } else {
-            info += `<br><br>Kamida 2 ta station kerak.`;
+            info += `
+                <div class="empty-state">
+                    Kamida 2 ta station kerak. Station A va Station B ma’lumot yuborsa, kesishma nuqtasi avtomatik chiqadi.
+                </div>
+            `;
         }
+
+        info += `</div>`;
 
         document.getElementById('info').innerHTML = info;
 
@@ -217,8 +278,48 @@ async function updateMap() {
         }
 
     } catch (err) {
-        document.getElementById('info').innerHTML = 'Xato: ' + err;
+        document.getElementById('info').innerHTML = `
+            <div class="empty-state">
+                <b>Xato:</b><br>${err}
+            </div>
+        `;
     }
+
+function toggleLivePanel() {
+    const liveBox = document.getElementById('liveBox');
+
+    if (liveBox) {
+        liveBox.classList.toggle('collapsed');
+    }
+}
+
+function centerMapDefault() {
+    map.setView([41.31, 69.28], 10);
+}
+
+function openApiStations() {
+    window.open('/api/stations', '_blank');
+}
+
+const liveHeader = document.getElementById('liveHeader');
+if (liveHeader) {
+    liveHeader.addEventListener('click', toggleLivePanel);
+}
+
+const refreshLiveBtn = document.getElementById('refreshLiveBtn');
+if (refreshLiveBtn) {
+    refreshLiveBtn.addEventListener('click', updateMap);
+}
+
+const centerMapBtn = document.getElementById('centerMapBtn');
+if (centerMapBtn) {
+    centerMapBtn.addEventListener('click', centerMapDefault);
+}
+
+const apiBtn = document.getElementById('apiBtn');
+if (apiBtn) {
+    apiBtn.addEventListener('click', openApiStations);
+}
 }
 
 document.getElementById('configHeader').addEventListener('click', toggleConfigPanel);
