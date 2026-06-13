@@ -1,0 +1,119 @@
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+#map {
+    width: 100%;
+    height: 100%;
+}
+
+#info {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 999;
+    background: white;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    width: 270px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+    line-height: 1.4;
+}
+
+#configBox {
+    position: absolute;
+    top: 10px;
+    right: 60px;
+    z-index: 999;
+    background: white;
+    border-radius: 8px;
+    font-size: 13px;
+    width: 310px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+    overflow: hidden;
+}
+
+#configHeader {
+    padding: 10px 12px;
+    background: #f2f2f2;
+    cursor: pointer;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    user-select: none;
+}
+
+#configArrow {
+    font-size: 18px;
+    line-height: 18px;
+}
+
+#configContent {
+    padding: 12px;
+    display: none;
+}
+
+#configBox.open #configContent {
+    display: block;
+}
+
+#configBox.open #configArrow {
+    transform: rotate(180deg);
+}
+
+#configBox h4 {
+    margin: 10px 0 6px 0;
+    font-size: 14px;
+}
+
+#configBox label {
+    display: block;
+    margin-top: 6px;
+}
+
+#configBox input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 6px;
+    margin: 3px 0 8px 0;
+}
+
+#configBox button {
+    padding: 6px 10px;
+    margin-top: 4px;
+    cursor: pointer;
+}
+
+.cfg-status {
+    font-size: 12px;
+    color: green;
+    margin-top: 4px;
+    min-height: 16px;
+}
+
+.close-btn {
+    width: 100%;
+    margin-top: 12px;
+    background: #eeeeee;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+}
+
+.clear-btn {
+    width: 100%;
+    margin-top: 8px;
+    background: #fff4f4;
+    border: 1px solid #cc9999;
+    border-radius: 4px;
+}
+
+.hint {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #555;
+}
